@@ -1,0 +1,50 @@
+BME280 Environmental Sensor
+The BME280 is an environmental sensor used to measure 
+three important environmental conditions:
+1. Temperature
+2. Humidity
+3. Atmospheric pressure
+
+PINOUT
+
+BME280	           ESP32	       Function
+VIN / VCC	   3V3	               Power supply
+GND	           GND  	       Ground
+SDA / SDI	   GPIO 21	       I²C data
+SCL / SCK	   GPIO 22	       I²C clock
+CS / CSB	   3V3 (if required)   Select I²C mode
+SDO	           GND (optional)      Select I²C address
+
+
+CODE
+First, ensure you have a BME280 MicroPython driver saved on your ESP32 as bme280.py.
+
+from machine import Pin, I2C
+import time
+import bme280
+
+# Initialise I2C
+i2c = I2C(
+    0,
+    scl=Pin(22),
+    sda=Pin(21),
+    freq=100000
+)
+
+# Initialise BME280 sensor
+sensor = bme280.BME280(i2c=i2c)
+
+print("BME280 Environmental Sensor Started")
+
+while True:
+
+    # Read sensor measurements
+    temperature, pressure, humidity = sensor.values
+
+    print("Temperature:", temperature)
+    print("Pressure:", pressure)
+    print("Humidity:", humidity)
+
+    print("-------------------------")
+
+    time.sleep(2)

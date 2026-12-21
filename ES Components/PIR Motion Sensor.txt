@@ -1,0 +1,37 @@
+PIR Motion Sensor with ESP32
+The PIR (Passive Infrared) Motion Sensor is an electronic sensor 
+used to detect movement by sensing changes in infrared radiation 
+(heat) emitted by objects, particularly people and animals.
+
+
+PINOUT
+
+PIR sensor	ESP32	        Function
+VCC	        VIN / 5V	Power supply
+OUT	        GPIO 27 	Digital output
+GND	        GND     	Ground
+
+
+
+
+CODE
+
+from machine import Pin
+import time
+
+# Initialise PIR sensor
+pir = Pin(27, Pin.IN)
+
+print("PIR Motion Sensor Started")
+
+while True:
+
+    motion = pir.value()
+
+    if motion == 1:
+        print("Motion Detected!")
+
+    else:
+        print("No Motion Detected")
+
+    time.sleep(1)

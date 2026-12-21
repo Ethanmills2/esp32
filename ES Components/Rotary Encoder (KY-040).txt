@@ -1,0 +1,89 @@
+Rotary Encoder (KY-040)
+The Rotary Encoder is an input device used to detect rotational movement, 
+direction and the number of steps a knob has turned.
+It allows a microcontroller, such as the ESP32, 
+to detect whether a knob is rotating clockwise or anticlockwise.
+
+PINOUT
+Rotary encoder	   ESP32	Function
+CLK	           GPIO 18	Clock signal
+DT	           GPIO 19	Direction/data signal
+SW	           GPIO 21	Push button
++	           3V3	        Power
+GND	           GND	        Ground
+
+Recommended
+ Connect the module's + pin to 3.3V. 
+This keeps its signal pull-ups at a voltage suitable for the ESP32's 
+GPIO inputs. 
+Do not assume 5V output signals are safe for the ESP32.
+
+CODE
+
+from machine import Pin
+import time
+
+# Initialise encoder pins
+clk = Pin(18, Pin.IN, Pin.PULL_UP)
+dt = Pin(19, Pin.IN, Pin.PULL_UP)
+sw = Pin(21, Pin.IN, Pin.PULL_UP)
+
+# Variables
+position = 0
+last_clk = clk.value()
+
+last_step_time = time.ticks_ms()
+last_button_time = time.ticks_ms() - 200
+
+last_button = sw.value()
+
+print("Rotary Encoder Started")
+
+while True:
+
+    current_clk = clk.value()
+    now = time.ticks_ms()
+
+    # Detect rotation
+    if current_clk != last_clk:
+
+        if last_clk == 1 and current_clk == 0:
+
+            if time.ticks_diff(now, last_step_time) > 3:
+
+                if dt.value() == 1:
+                    position += 1
+                    print("Clockwise")
+
+                else:
+                    position -= 1
+                    print("Anticlockwise")
+
+                print("Position:", position)
+
+                last_step_time = now
+
+        last_clk = current_clk
+
+    # Detect button press
+    current_button = sw.value()
+
+    if current_button == 0 and last_button == 1:
+
+        if time.ticks_diff(now, last_button_time) > 200:
+
+            print("Button Pressed!")
+
+            last_button_time = now
+
+    last_button = current_button
+
+    time.sleep_ms(1)
+
+
+
+This program will:
+- Detect clockwise rotation.
+- Detect anticlockwise rotation.
+- Count the encoder's movement.
+- Detect when the knob is pressed.

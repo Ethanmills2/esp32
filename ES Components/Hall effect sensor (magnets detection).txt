@@ -1,0 +1,30 @@
+Hall effect sensor
+The Hall Effect Sensor is an electronic sensor used to 
+detect the presence and strength of a magnetic field.
+
+pinout
+
+Hall sensor	ESP32	  Function
+VCC (+)	        3V3	  Power
+GND (-)	        GND	  Ground
+S (Signal)	GPIO 23	  Digital output
+
+
+CODE
+from machine import Pin
+import time
+
+# Initialise Hall Effect Sensor
+hall = Pin(23, Pin.IN)
+
+print("Hall Effect Sensor Started")
+
+while True:
+
+    if hall.value() == 0:
+        print("Magnet detected!")
+
+    else:
+        print("No magnet detected")
+
+    time.sleep(0.5)

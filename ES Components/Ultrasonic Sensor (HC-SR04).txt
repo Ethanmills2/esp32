@@ -1,0 +1,71 @@
+Ultrasonic Sensor (HC-SR04)
+
+The Ultrasonic Sensor is an electronic sensor 
+used to measure the distance between itself 
+and an object using ultrasonic sound waves.
+
+
+PINOUT
+  
+HC-SR04	   ESP32	                        Function
+VCC	   VIN / 5V                     	Power supply
+GND	   GND                          	Ground
+TRIG	   GPIO 5                	        Sends trigger signal
+ECHO	   GPIO 18 through voltage divider	Receives echo signal
+
+The HC-SR04 typically produces a 5V ECHO signal, 
+while the ESP32 GPIO pins operate at 3.3V.
+
+Do not connect ECHO directly to the ESP32. 
+Use a voltage divider to reduce the signal to approximately 3.3V.
+
+
+
+CODE
+
+from machine import Pin, time_pulse_us
+import time
+
+# Initialise sensor pins
+trig = Pin(5, Pin.OUT)
+echo = Pin(18, Pin.IN)
+
+print("Ultrasonic Sensor Started")
+
+def measure_distance():
+
+    # Ensure trigger is LOW
+    trig.value(0)
+    time.sleep_us(2)
+
+    # Send 10 microsecond trigger pulse
+    trig.value(1)
+    time.sleep_us(10)
+    trig.value(0)
+
+    try:
+        # Measure echo pulse duration
+        duration = time_pulse_us(echo, 1, 30000)
+
+        # Calculate distance in centimetres
+        distance = (duration * 0.0343) / 2
+
+        return distance
+
+    except OSError:
+        return None
+
+
+while True:
+
+    distance = measure_distance()
+
+    if distance is not None and distance > 0:
+
+        print("Distance:", round(distance, 2), "cm")
+
+    else:
+
+        print("No object detected or out of range")
+
+    time.sleep(1)

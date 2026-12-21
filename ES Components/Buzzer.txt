@@ -1,0 +1,33 @@
+Buzzer
+
+PINOUT
+
+Buzzer	   ESP32         	Function
+VCC / +	   3V3 (if supported)	Power supply
+GND / -    GND	                Ground
+S / IN	   GPIO 25      	Control signal
+
+
+CODE
+
+from machine import Pin
+import time
+
+# Initialise buzzer
+buzzer = Pin(25, Pin.OUT)
+
+print("Buzzer Started")
+
+while True:
+
+    # Turn buzzer ON
+    buzzer.value(1)
+    print("Buzzer ON")
+
+    time.sleep(1)
+
+    # Turn buzzer OFF
+    buzzer.value(0)
+    print("Buzzer OFF")
+
+    time.sleep(1)

@@ -1,0 +1,88 @@
+TCS34725 - Color Sensors
+It detects the colour of an object by measuring the intensity of 
+the Red, Green, and Blue (RGB) light reflected from its surface.
+
+CODE
+
+from machine import Pin, I2C
+import time
+
+# Initialise I2C communication
+i2c = I2C(
+    0,
+    scl=Pin(22),
+    sda=Pin(21),
+    freq=100000
+)
+
+# TCS34725 I2C address
+ADDRESS = 0x29
+
+# Write to sensor registers
+def write_register(register, value):
+    i2c.writeto_mem(
+        ADDRESS,
+        0x80 | register,
+        bytes([value])
+    )
+
+# Read colour values
+def read_colour():
+    data = i2c.readfrom_mem(
+        ADDRESS,
+        0x94,
+        8
+    )
+
+    clear = data[0] | (data[1] << 8)
+    red   = data[2] | (data[3] << 8)
+    green = data[4] | (data[5] << 8)
+    blue  = data[6] | (data[7] << 8)
+
+    return red, green, blue, clear
+
+
+# Configure the sensor
+write_register(0x00, 0x01)  # Power ON
+time.sleep_ms(3)
+
+write_register(0x00, 0x03)  # Enable RGB sensing
+write_register(0x01, 0xD5)  # Integration time: ~103 ms
+write_register(0x0F, 0x00)  # Gain: 1x
+
+time.sleep_ms(120)
+
+print("TCS34725 Colour Sensor Started")
+
+# Continuously read colour values
+while True:
+
+    red, green, blue, clear = read_colour()
+
+    print("RED:", red)
+    print("GREEN:", green)
+    print("BLUE:", blue)
+    print("CLEAR:", clear)
+
+    print("----------------------")
+
+    time.sleep(1)
+
+
+
+PINOUT
+
+TCS34725	ESP32	   Function
+VIN / VCC	3V3	   Power
+GND	        GND	   Ground
+SDA	       GPIO 21	   I²C data
+SCL	       GPIO 22	   I²C clock
+LED	       Optional	   LED control
+
+
+Important notes
+- Make sure your ESP32 and sensor share a common GND.
+- Keep the sensor relatively close to the object for consistent readings.
+- Avoid exposing the sensor to changing ambient light when testing.
+- If the sensor isn't detected, check the wiring and I²C address. 
+You can run i2c.scan() to check whether 0x29 appears.
